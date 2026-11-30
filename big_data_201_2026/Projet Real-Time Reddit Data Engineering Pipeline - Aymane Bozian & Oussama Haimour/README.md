@@ -143,7 +143,7 @@ docker compose up -d --build
 # For CPU only:
 docker compose --profile cpu-only up -d --build jupyter-cpu spark-master spark-worker-1 spark-worker-2
 ```
-Access Jupyter Notebooks at `http://localhost:8888` (password/token: `reddit`).
+Access Jupyter Notebooks at `http://localhost:8888`. The access token is random: get it with `docker logs jupyter-ds 2>&1 | grep token` (or set a strong `JUPYTER_TOKEN` environment variable — never an empty one).
 
 ---
 **CMC - Big Data Project**

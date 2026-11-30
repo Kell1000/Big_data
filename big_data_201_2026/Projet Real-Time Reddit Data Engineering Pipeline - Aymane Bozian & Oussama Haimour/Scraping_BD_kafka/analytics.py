@@ -304,5 +304,9 @@ def download_csv():
     return Response(generate(), mimetype='text/csv', headers={"Content-disposition": "attachment; filename=kafka_export.csv"})
 
 if __name__ == '__main__':
-    print("INSIGHT ENGINE STARTED on http://0.0.0.0:5001")
-    app.run(host='0.0.0.0', port=5001, debug=True, use_reloader=False)
+    print("INSIGHT ENGINE STARTED on http://127.0.0.1:5001")
+    # SEC-06: the Werkzeug debugger allows code execution - never expose it.
+    # Opt in with FLASK_DEBUG=1; set HOST=0.0.0.0 only on a trusted network.
+    import os
+    app.run(host=os.getenv('HOST', '127.0.0.1'), port=5001,
+            debug=os.getenv('FLASK_DEBUG') == '1', use_reloader=False)

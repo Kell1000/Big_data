@@ -86,8 +86,8 @@ services:
       PYSPARK_PYTHON: /opt/venv/bin/python
       PYSPARK_DRIVER_PYTHON: /opt/venv/bin/python
     ports:
-      - "8888:8888"
-      - "4040:4040"
+      - "127.0.0.1:8888:8888"   # SEC-08: Jupyter = code execution, keep it local
+      - "127.0.0.1:4040:4040"
     volumes:
       - ../data-science/notebooks:/home/jovyan/notebooks
       - ../data-science/src:/home/jovyan/src
@@ -123,8 +123,8 @@ services:
       PYSPARK_PYTHON: /opt/venv/bin/python
       PYSPARK_DRIVER_PYTHON: /opt/venv/bin/python
     ports:
-      - "8888:8888"
-      - "4040:4040"
+      - "127.0.0.1:8888:8888"   # SEC-08: Jupyter = code execution, keep it local
+      - "127.0.0.1:4040:4040"
     volumes:
       - ../data-science/notebooks:/home/jovyan/notebooks
       - ../data-science/src:/home/jovyan/src

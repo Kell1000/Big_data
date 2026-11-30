@@ -1,6 +1,6 @@
 # Big_data — Module Big Data / Algorithmique distribuée
 
-## 🗺 Navigation du dépôt
+## Navigation du dépôt
 
 | Contenu | Emplacement |
 |---|---|
@@ -45,7 +45,7 @@ Architecture retenue : **pseudo-distribué** (1 seul nœud logique, plusieurs co
 
 Pour activer la virtualisation si désactivée : redémarrer, entrer dans le BIOS (F2/Del/F10 selon la marque), activer **Intel VT-x** ou **AMD-V**.
 
-✅ **Validation avant de continuer** : Windows 10/11 à jour, ≥ 20 Go libres sur le SSD, virtualisation activée.
+ **Validation avant de continuer** : Windows 10/11 à jour, ≥ 20 Go libres sur le SSD, virtualisation activée.
 
 ---
 
@@ -94,7 +94,7 @@ docker --version
 docker compose version
 ```
 
-✅ **Validation** : les deux commandes renvoient un numéro de version sans erreur.
+ **Validation** : les deux commandes renvoient un numéro de version sans erreur.
 
 ---
 
@@ -334,7 +334,7 @@ docker compose down          # arrête et supprime les conteneurs (garde les vol
 docker compose down -v       # + supprime les volumes (repart de zéro)
 ```
 
-✅ **Validation** : les 4 UIs répondent, le NameNode UI (9870) affiche "1 Live Node" dans l'onglet Datanodes.
+ **Validation** : les 4 UIs répondent, le NameNode UI (9870) affiche "1 Live Node" dans l'onglet Datanodes.
 
 ---
 
@@ -380,7 +380,7 @@ hdfs dfs -stat %r /data/etudiants/etudiants.csv
 hdfs dfs -du -h /data
 ```
 
-✅ **Validation** : le fichier apparaît dans l'UI NameNode (Utilities → Browse the file system).
+ **Validation** : le fichier apparaît dans l'UI NameNode (Utilities → Browse the file system).
 
 ---
 
@@ -406,7 +406,7 @@ Suivi du job : http://localhost:8088 (onglet Applications) — vous verrez l'App
 
 **Concept algorithme distribué** : le Mapper transforme chaque mot en paire `(mot, 1)` en parallèle sur des blocs de données ; le Shuffle regroupe toutes les paires ayant la même clé sur le même Reducer ; le Reducer additionne les occurrences. C'est le principe même de la parallélisation "diviser pour régner" que vous voyez en cours d'Algorithmes Distribués.
 
-✅ **Validation** : `part-r-00000` contient bien le décompte des mots (`hadoop 3`, `big 2`, `data 2`, etc.)
+ **Validation** : `part-r-00000` contient bien le décompte des mots (`hadoop 3`, `big 2`, `data 2`, etc.)
 
 ---
 
@@ -537,7 +537,7 @@ Docker
 docker system df                 # voir l'usage disque Docker
 docker image prune -a            # supprimer les images inutilisées
 docker container prune           # supprimer les conteneurs arrêtés
-docker volume prune              # ⚠️ supprime les volumes non utilisés (perte de données HDFS si non attachés)
+docker volume prune              # supprime les volumes non utilisés (perte de données HDFS si non attachés)
 docker system prune -a --volumes # nettoyage complet (à utiliser avec précaution)
 ```
 

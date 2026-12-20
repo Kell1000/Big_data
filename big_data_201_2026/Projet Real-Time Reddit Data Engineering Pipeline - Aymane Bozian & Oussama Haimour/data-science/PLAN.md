@@ -67,7 +67,7 @@ docker compose up -d --build
 docker compose ps
 
 # Ouvrir dans le navigateur:
-# Jupyter Lab: http://localhost:8888 (token: reddit)
+# Jupyter Lab: http://localhost:8888 (token: docker logs jupyter-ds | grep token)
 # Spark UI:    http://localhost:8080
 ```
 

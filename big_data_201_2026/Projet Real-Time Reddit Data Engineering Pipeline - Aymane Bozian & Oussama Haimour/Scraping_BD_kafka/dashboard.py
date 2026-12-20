@@ -87,5 +87,9 @@ def index():
     return render_template_string(HTML_TEMPLATE, quotes=latest_quotes)
 
 if __name__ == '__main__':
-    print("Dashboard demarre sur http://0.0.0.0:5000")
-    app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
+    print("Dashboard demarre sur http://127.0.0.1:5000")
+    # SEC-06: the Werkzeug debugger allows code execution - never expose it.
+    # Opt in with FLASK_DEBUG=1; set HOST=0.0.0.0 only on a trusted network.
+    import os
+    app.run(host=os.getenv('HOST', '127.0.0.1'), port=5000,
+            debug=os.getenv('FLASK_DEBUG') == '1', use_reloader=False)

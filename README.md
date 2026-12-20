@@ -1,3 +1,25 @@
+# Big_data — Module Big Data / Algorithmique distribuée
+
+## Navigation du dépôt
+
+| Contenu | Emplacement |
+|---|---|
+| Guide d'installation Hadoop sous Docker (8 Go RAM) | [ce fichier, plus bas](#hadoop-léger-sous-docker--pc-8-go-ram--128-go-ssd) |
+| Contrôle continu CC1 (sujets A/B et corrigés) | `DIA_Algo_Dist_CC_1_BD_201_A.pdf`, `DIA_Algo_Dist_CC_1_BD_201_B.pdf`, `Corrige_CC1_Variante_*.pdf` |
+| TP 1 — MapReduce sur Hadoop/Docker | [`Tp1_Mapreduce_Hadoop_Docker.docx`](Tp1_Mapreduce_Hadoop_Docker.docx) |
+| TP 01 — PySpark sur Colab | [`TP_01_Pyspark_Colab/`](TP_01_Pyspark_Colab/) et [`big_data_201_2026/TP_01_Pyspark_Colab/`](big_data_201_2026/TP_01_Pyspark_Colab/) |
+| Exercices MapReduce en Java (moyenne hauteur des arbres, `YarnJob`) | [`big_data_201_2026/Try_Hadoop_Java/`](big_data_201_2026/Try_Hadoop_Java/) |
+| Exercices PySpark (logs Android, avis Amazon…) | [`big_data_201_2026/Try_Pyspark/`](big_data_201_2026/Try_Pyspark/) |
+| Projet : pipeline temps réel Reddit (Kafka, Flink, HDFS) | [`big_data_201_2026/Projet Real-Time Reddit…/`](<big_data_201_2026/Projet Real-Time Reddit Data Engineering Pipeline - Aymane Bozian & Oussama Haimour/>) |
+| Projet : analyse de sentiment de tweets (Kafka, Spark, HDFS) | [`big_data_201_2026/tweet-sentiment-hadoop_Mahdi & Aya/`](<big_data_201_2026/tweet-sentiment-hadoop_Mahdi & Aya/>) |
+| Livrable Talbi & Aitbensaid | [`big_data_201_2026/`](big_data_201_2026/) |
+| Travaux Power BI / Data Analyse (CC2) | [`PowerBi_DA/`](PowerBi_DA/) |
+
+> Les fichiers compilés (`.class`, `.pyc`) ne sont plus suivis : ils se régénèrent à la
+> compilation / exécution. Ne jamais committer de fichier `.env` contenant de vrais secrets.
+
+---
+
 # Hadoop léger sous Docker — PC 8 Go RAM / 128 Go SSD
 
 Architecture retenue : **pseudo-distribué** (1 seul nœud logique, plusieurs conteneurs légers), avec montée en charge **par phases**. On ne lance jamais tout l'écosystème en même temps sur 8 Go.
@@ -23,7 +45,7 @@ Architecture retenue : **pseudo-distribué** (1 seul nœud logique, plusieurs co
 
 Pour activer la virtualisation si désactivée : redémarrer, entrer dans le BIOS (F2/Del/F10 selon la marque), activer **Intel VT-x** ou **AMD-V**.
 
-✅ **Validation avant de continuer** : Windows 10/11 à jour, ≥ 20 Go libres sur le SSD, virtualisation activée.
+ **Validation avant de continuer** : Windows 10/11 à jour, ≥ 20 Go libres sur le SSD, virtualisation activée.
 
 ---
 
@@ -72,7 +94,7 @@ docker --version
 docker compose version
 ```
 
-✅ **Validation** : les deux commandes renvoient un numéro de version sans erreur.
+ **Validation** : les deux commandes renvoient un numéro de version sans erreur.
 
 ---
 
@@ -312,7 +334,7 @@ docker compose down          # arrête et supprime les conteneurs (garde les vol
 docker compose down -v       # + supprime les volumes (repart de zéro)
 ```
 
-✅ **Validation** : les 4 UIs répondent, le NameNode UI (9870) affiche "1 Live Node" dans l'onglet Datanodes.
+ **Validation** : les 4 UIs répondent, le NameNode UI (9870) affiche "1 Live Node" dans l'onglet Datanodes.
 
 ---
 
@@ -358,7 +380,7 @@ hdfs dfs -stat %r /data/etudiants/etudiants.csv
 hdfs dfs -du -h /data
 ```
 
-✅ **Validation** : le fichier apparaît dans l'UI NameNode (Utilities → Browse the file system).
+ **Validation** : le fichier apparaît dans l'UI NameNode (Utilities → Browse the file system).
 
 ---
 
@@ -384,7 +406,7 @@ Suivi du job : http://localhost:8088 (onglet Applications) — vous verrez l'App
 
 **Concept algorithme distribué** : le Mapper transforme chaque mot en paire `(mot, 1)` en parallèle sur des blocs de données ; le Shuffle regroupe toutes les paires ayant la même clé sur le même Reducer ; le Reducer additionne les occurrences. C'est le principe même de la parallélisation "diviser pour régner" que vous voyez en cours d'Algorithmes Distribués.
 
-✅ **Validation** : `part-r-00000` contient bien le décompte des mots (`hadoop 3`, `big 2`, `data 2`, etc.)
+ **Validation** : `part-r-00000` contient bien le décompte des mots (`hadoop 3`, `big 2`, `data 2`, etc.)
 
 ---
 
@@ -515,7 +537,7 @@ Docker
 docker system df                 # voir l'usage disque Docker
 docker image prune -a            # supprimer les images inutilisées
 docker container prune           # supprimer les conteneurs arrêtés
-docker volume prune              # ⚠️ supprime les volumes non utilisés (perte de données HDFS si non attachés)
+docker volume prune              # supprime les volumes non utilisés (perte de données HDFS si non attachés)
 docker system prune -a --volumes # nettoyage complet (à utiliser avec précaution)
 ```
 

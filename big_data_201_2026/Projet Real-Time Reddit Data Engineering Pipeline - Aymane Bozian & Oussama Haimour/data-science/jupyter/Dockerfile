@@ -64,10 +64,11 @@ USER jovyan
 # ── Expose ports ────────────────────────────────────────────────────────
 EXPOSE 8888 4040
 
+# SEC-08: no hard-coded token. Jupyter uses $JUPYTER_TOKEN if set (never empty!),
+# otherwise it generates a random one: `docker logs jupyter-ds | grep token`.
 # ── Start Jupyter Lab ───────────────────────────────────────────────────
 CMD ["/opt/venv/bin/jupyter", "lab", \
      "--ip=0.0.0.0", \
      "--port=8888", \
      "--no-browser", \
-     "--IdentityProvider.token=reddit", \
      "--notebook-dir=/home/jovyan"]

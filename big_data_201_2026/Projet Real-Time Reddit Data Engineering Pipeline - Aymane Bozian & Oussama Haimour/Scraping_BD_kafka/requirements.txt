@@ -1,6 +1,6 @@
 # Core
-kafka-python==2.0.2
-requests==2.31.0
+kafka-python==2.3.2
+requests==2.33.0
 beautifulsoup4==4.12.2
 pandas==2.0.3
 
@@ -12,13 +12,13 @@ schedule==1.2.0
 # Hadoop Ecosystem
 hdfs==2.7.3
 pyarrow==12.0.1
-thrift==0.16.0
+thrift==0.24.0
 
 # Utilities
-python-dotenv==1.0.0
+python-dotenv==1.2.2
 pytz==2023.3
 loguru==0.7.2
 
 # Dev
-black==23.7.0
-pylint==2.17.5
+black==26.10.1
+pylint==4.0.9

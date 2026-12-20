@@ -28,7 +28,7 @@
 
 ```
                          ┌──────────────────────────────── ORCHESTRATION (Ch.4) ───────────────────────────────┐
-                         │   cron + flock (4.A)      OU      Airflow 2.10.5 : DAG velocite_nightly (4.B / 4.C) │
+                         │   cron + flock (4.A)      OU      Airflow 2.11.2 : DAG velocite_nightly (4.B / 4.C) │
                          │   start >> extract_clean >> curate >> quality_gate >> build_marts >> publish        │
                          │                     └──────────┴────────────┴──────────────> alert_on_failure (KO)  │
                          └───────────────┬─────────────────────────────────────────────────────────────────────┘
@@ -102,12 +102,12 @@ Le projet complet est fourni dans l'archive `velocite-tp.zip` : vous pouvez soit
 | OpenJDK | **17** recommandé (testé aussi en 21) | GPLv2 + Classpath Exception | JVM de Spark |
 | PySpark (Spark embarqué) | **3.5.10** | Apache-2.0 | moteur + Spark UI + History Server + standalone |
 | numpy / pandas / pyarrow | 1.26.4 / 2.2.3 / 17.0.0 | BSD-3 / BSD-3 / Apache-2.0 | génération, lecture Parquet |
-| Apache Airflow | **2.10.5** (pip ou image `apache/airflow:2.10.5-python3.11`) | Apache-2.0 | orchestrateur |
-| Streamlit | **1.40.2** | Apache-2.0 | dashboard |
+| Apache Airflow | **2.11.2** (pip ou image `apache/airflow:2.11.2-python3.11`) | Apache-2.0 | orchestrateur |
+| Streamlit | **1.68.0** | Apache-2.0 | dashboard |
 | Plotly | 5.24.1 | MIT | graphiques |
 | Docker Engine + Compose v2 | ≥ 24 / ≥ 2.20 | Apache-2.0 | option 4.C seulement |
 
-> **Choix assumés.** (1) Spark 3.5 et Airflow 2.x car ce sont les versions du support de cours ; Airflow 2.10.5 est la dernière 2.x et accepte encore `airflow dags backfill`. (2) Docker : **Docker Engine** (Linux/WSL2) est gratuit ; Docker Desktop est payant pour les grandes entreprises → alternatives gratuites : Rancher Desktop ou Podman. (3) Dashboard : **Streamlit** plutôt que Grafana/Superset — zéro base de données, zéro compte, il lit directement les Parquet produits par Spark.
+> **Choix assumés.** (1) Spark 3.5 et Airflow 2.x car ce sont les versions du support de cours ; Airflow 2.11.2 est la dernière 2.x et accepte encore `airflow dags backfill`. (2) Docker : **Docker Engine** (Linux/WSL2) est gratuit ; Docker Desktop est payant pour les grandes entreprises → alternatives gratuites : Rancher Desktop ou Podman. (3) Dashboard : **Streamlit** plutôt que Grafana/Superset — zéro base de données, zéro compte, il lit directement les Parquet produits par Spark.
 
 ---
 
@@ -135,7 +135,7 @@ pyspark==3.5.10
 numpy==1.26.4
 pandas==2.2.3
 pyarrow==17.0.0
-streamlit==1.40.2
+streamlit==1.68.0
 plotly==5.24.1
 ```
 
@@ -190,7 +190,7 @@ def build_spark(app_name: str, extra_conf: dict | None = None) -> SparkSession:
 > python -c "import pyspark, streamlit, plotly; print(pyspark.__version__, streamlit.__version__, plotly.__version__)"
 > python -c "import sys; sys.path.insert(0,'.'); from common.spark_utils import build_spark; s=build_spark('t'); print(s.sparkContext.defaultParallelism); s.stop()"
 > ```
-> Attendu : `3.5.10 1.40.2 5.24.1` puis `4` (= 4 slots).
+> Attendu : `3.5.10 1.68.0 5.24.1` puis `4` (= 4 slots).
 
 ---
 
@@ -613,14 +613,14 @@ chmod +x orchestration/cron/velocite_nightly.sh
 > [DONE]  pipeline 2026-11-05 publié
 > ```
 
-### 4.B Airflow 2.10.5 en local (pip, sans Docker) — **testé**
+### 4.B Airflow 2.11.2 en local (pip, sans Docker) — **testé**
 
 Airflow a ses propres contraintes de dépendances : on l'installe dans un **second venv** et il appelle les jobs avec le python du TP (`VELOCITE_PYTHON`).
 
 ```bash
 python3.11 -m venv ~/airflow-venv && source ~/airflow-venv/bin/activate
-pip install "apache-airflow==2.10.5" \
-  --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.11.txt"
+pip install "apache-airflow==2.11.2" \
+  --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.11.2/constraints-3.11.txt"
 
 cd velocite-tp
 export AIRFLOW_HOME=~/airflow-velocite
@@ -722,7 +722,7 @@ airflow dags backfill -s 2026-11-02 -e 2026-11-09 velocite_nightly          # BA
 `orchestration/docker/Dockerfile` :
 
 ```dockerfile
-FROM apache/airflow:2.10.5-python3.11
+FROM apache/airflow:2.11.2-python3.11
 
 USER root
 # Java 17 (requis par la JVM Spark) + procps ('ps' utilisé par les scripts Spark)
@@ -744,18 +744,18 @@ RUN pip install --no-cache-dir \
 services:
   airflow:
     build: ./orchestration/docker
-    image: velocite-airflow:2.10.5
+    image: velocite-airflow:2.11.2
     container_name: velocite-airflow
     command: standalone                                   # webserver + scheduler + triggerer dans 1 conteneur
     user: "${AIRFLOW_UID:-50000}:0"                      # écrit dans ./data avec VOTRE uid
     ports:
-      - "8080:8080"                                      # UI Airflow
-      - "4040:4040"                                      # Spark UI du job en cours
+      - "127.0.0.1:8080:8080"                                # UI Airflow
+      - "127.0.0.1:4040:4040"                                # Spark UI du job en cours
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__DAGS_FOLDER: /opt/velocite/orchestration/dags
       AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "30"
-      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "True"
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "False"
       VELOCITE_HOME: /opt/velocite
       VELOCITE_PYTHON: python
       VELOCITE_RETRY_DELAY_S: "30"
@@ -972,9 +972,9 @@ for col, (label, value) in zip(st.columns(5), fx.kpis(d).items()):
 onglets = st.tabs(["Activité", "Stations & skew", "Pipeline & Spark", "Streaming"])
 with onglets[0]:
     c1, c2 = st.columns(2)
-    c1.plotly_chart(fx.fig_daily(d), use_container_width=True)     # barres trajets/jour
-    c2.plotly_chart(fx.fig_revenue(d), use_container_width=True)   # CA/jour (graphique séparé : jamais 2 axes Y)
-    st.plotly_chart(fx.fig_heatmap(d), use_container_width=True)   # jour x heure
+    c1.plotly_chart(fx.fig_daily(d), width="stretch")     # barres trajets/jour
+    c2.plotly_chart(fx.fig_revenue(d), width="stretch")   # CA/jour (graphique séparé : jamais 2 axes Y)
+    st.plotly_chart(fx.fig_heatmap(d), width="stretch")   # jour x heure
 with onglets[1]: ...   # top 12 stations (S00 en orange) + mix usagers x vélo + table
 with onglets[2]: ...   # durées des runs Spark (lues dans ./spark-events) + logs/published.log + logs/alerts.log
 with onglets[3]: ...   # fenêtres fermées par le watermark (exercice 6)
@@ -1115,7 +1115,7 @@ bash scripts/check_all.sh                                                     # 
 
 | Étape | Fichier | Commande | Sortie attendue |
 |---|---|---|---|
-| 0 Setup | `requirements.txt`, `common/spark_utils.py` | `pip install -r requirements.txt` | `3.5.10 1.40.2 5.24.1`, `defaultParallelism = 4` |
+| 0 Setup | `requirements.txt`, `common/spark_utils.py` | `pip install -r requirements.txt` | `3.5.10 1.68.0 5.24.1`, `defaultParallelism = 4` |
 | 1 Génération | `jobs/00_generate_data.py` | `python jobs/00_generate_data.py` | `339 360` lignes, `168` fichiers, S00 `34.9%` |
 | 2.1 Extract (Ch.4) | `jobs/01_extract_clean.py` | `python jobs/01_extract_clean.py` | `brut=339360 \| propre=333312 \| rejetées=6048` |
 | 2.2 Curated (Ch.3.4) | `jobs/02_curate.py` | `python jobs/02_curate.py` | `7 fichier(s) parquet` |
